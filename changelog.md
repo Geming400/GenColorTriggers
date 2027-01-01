@@ -1,3 +1,7 @@
+# v1.1.91
+
+- Fixed crash when entering editor (I couldn't be bothered to test my own mod before publishing it, don't blame me)
+
 # v1.1.9
 
 - Ported to 2.2091
