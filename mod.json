@@ -30,6 +30,9 @@
 			]
 		}
 	},
+	"dependencies": {
+		"alphalaneous.editortab_api": ">=3.0.4"
+	},
 	"settings": {
 		"general-title": {
 			"name": "General",

@@ -19,12 +19,11 @@ class $modify(MyEditorUI, EditorUI) {
         ColorTriggerGenUI* m_genUI;
     };
 
-    void onGenerateColorTriggers(CCObject*);
+    void onGenerateColorTriggers();
     void generateColorTriggers(const GeneratorOptions options);
 
     static PositionableNotification* createWaitingForSelectionNotif();
     static std::string createWaitingForSelectionNotifText();
 
-    void createMoveMenu();
     bool init(LevelEditorLayer* editorLayer);
 };

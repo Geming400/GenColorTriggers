@@ -2,6 +2,7 @@
 
 #include "Geode/loader/Log.hpp"
 #include "Geode/ui/GeodeUI.hpp"
+#include <alphalaneous.editortab_api/API.hpp>
 #include "LevelEditorLayer.hpp"
 #include "../utils/utils.hpp"
 
@@ -79,7 +80,7 @@ void MyEditorUI::generateColorTriggers(const GeneratorOptions options) {
 	}
 }
 
-void MyEditorUI::onGenerateColorTriggers(CCObject*) {
+void MyEditorUI::onGenerateColorTriggers() {
 	auto selectedObjects = CCArrayExt<GameObject>(this->getSelectedObjects());
 
 	if (m_fields->m_genOptions) {
@@ -137,6 +138,22 @@ void MyEditorUI::onGenerateColorTriggers(CCObject*) {
 
 bool MyEditorUI::init(LevelEditorLayer* editorLayer) {
 	if (!EditorUI::init(editorLayer)) return false;
+
+	if (Mod::get()->getSavedValue<bool>("show-editor-button") || Mod::get()->getSettingValue<std::vector<geode::Keybind>>("generate-color-triggers").empty()) {
+		log::debug("Adding editor button");
+
+		auto btn = alpha::editor_tabs::createEditButton(
+            CCSprite::createWithSpriteFrameName("genColorTriggers.png"_spr),
+            1, // Button Type ("GJ_button_0{}.png")
+            [this] (CCMenuItemSpriteExtra* sender) {
+                this->onGenerateColorTriggers();
+            }
+        );
+
+		auto editMode = alpha::editor_tabs::getMode(alpha::editor_tabs::Edit);
+		editMode->getTab("edit")->getNode()->addItem(btn);
+	}
+
 
 	m_fields->m_waitingForSelectionNotification = createWaitingForSelectionNotif();
 
@@ -224,7 +241,7 @@ bool MyEditorUI::init(LevelEditorLayer* editorLayer) {
 		KeybindSettingPressedEventV3(Mod::get(), "generate-color-triggers"),
 		[this](Keybind const& keybind, bool down, bool repeat, double timestamp) {
 			if (down && !repeat) {
-				onGenerateColorTriggers(nullptr);
+				this->onGenerateColorTriggers();
 			}
 		}
 	);
@@ -232,19 +249,6 @@ bool MyEditorUI::init(LevelEditorLayer* editorLayer) {
 	log::info("Registered keybind 'genColorTriggers' !");
 
 	return true;
-}
-
-void MyEditorUI::createMoveMenu() {
-	EditorUI::createMoveMenu();
-
-	if (Mod::get()->getSavedValue<bool>("show-editor-button") || Mod::get()->getSettingValue<std::vector<geode::Keybind>>("generate-color-triggers").empty()) {
-		auto btn = this->getSpriteButton("genColorTriggers.png"_spr, menu_selector(MyEditorUI::onGenerateColorTriggers), nullptr, 0.9f);
-		m_editButtonBar->m_buttonArray->addObject(btn);
-
-		int rows = GameManager::sharedState()->getIntGameVariable("0049");
-		int columns = GameManager::sharedState()->getIntGameVariable("0050");
-		m_editButtonBar->reloadItems(rows, columns);
-	}
 }
 
 PositionableNotification* MyEditorUI::createWaitingForSelectionNotif() {
